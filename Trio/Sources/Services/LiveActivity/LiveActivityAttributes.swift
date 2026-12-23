@@ -44,6 +44,10 @@ struct LiveActivityAttributes: ActivityAttributes {
 
         /// true for the first state that is set on the activity
         let isInitialState: Bool
+
+        /// Olivia 1.0: when the running meal-time reminder ends; nil when none is running.
+        /// Optional so an activity started by an older build still decodes.
+        var mealReminderFireDate: Date? = nil
     }
 
     struct ContentAdditionalState: Codable, Hashable {

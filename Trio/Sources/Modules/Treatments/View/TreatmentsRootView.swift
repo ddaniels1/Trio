@@ -123,13 +123,12 @@ extension Treatments {
             }
         }
 
+        @State private var showReminderTimePicker = false
+
         private var reminderMinutesBinding: Binding<Int> {
             Binding(
                 get: { min(max(Int(state.mealTimeReminderMinutes), 0), 60) },
-                set: {
-                    state.mealTimeReminderSetByHand = true
-                    state.mealTimeReminderMinutes = Decimal($0)
-                }
+                set: { state.mealTimeReminderMinutes = Decimal($0) }
             )
         }
 
@@ -139,7 +138,6 @@ extension Treatments {
             Binding(
                 get: { state.mealTimeReminderMinutes > 0 },
                 set: { isOn in
-                    state.mealTimeReminderSetByHand = true
                     if isOn, state.mealTimeReminderMinutes <= 0 {
                         state.mealTimeReminderMinutes = state.mealTimeReminderPresets.first ?? 15
                     } else if !isOn {
@@ -149,23 +147,48 @@ extension Treatments {
             )
         }
 
-        /// "Remind Me to Eat" row: a checkbox that reveals preset buttons (the values configured
-        /// in settings) on the left and a minutes wheel for fine control on the right.
-        /// The checkbox starts unchecked and is ticked automatically for a meal bolus.
+        /// Olivia 1.0: shows the lead time in the row itself, so the treatment button stays in view.
+        /// Tapping it opens or closes the preset buttons and minutes wheel.
+        private var reminderTimeButton: some View {
+            Button {
+                // The keypad would cover the wheel.
+                focusedField = nil
+                withAnimation { showReminderTimePicker.toggle() }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(
+                        "\(Int(state.mealTimeReminderMinutes)) " +
+                            String(localized: "min", comment: "Units for meal-time reminder lead time")
+                    )
+                    Image(systemName: showReminderTimePicker ? "chevron.up" : "chevron.down").font(.caption)
+                }
+            }
+            .buttonStyle(.borderless)
+            .accessibilityHint(Text("Opens the reminder time picker"))
+        }
+
+        /// "Remind Me to Eat" row: a checkbox with the lead time next to it. Tapping the time reveals
+        /// preset buttons (the values configured in settings) and a minutes wheel for fine control.
+        /// The checkbox starts unchecked and is only ever ticked by the user.
         @ViewBuilder private func mealTimeReminderRow() -> some View {
             HStack {
                 Text("Remind Me to Eat")
                 Spacer()
-                Toggle("", isOn: remindMeToEatBinding).toggleStyle(CheckboxToggleStyle())
+                if state.mealTimeReminderMinutes > 0 {
+                    reminderTimeButton
+                }
+                Toggle("", isOn: remindMeToEatBinding).labelsHidden().toggleStyle(CheckboxToggleStyle())
             }
             .onChange(of: state.mealTimeReminderMinutes) {
                 // Ask for the alarm permission only when the user actually arms a reminder.
                 if state.mealTimeReminderMinutes > 0 {
                     Task { await state.mealTimeReminderService.requestAuthorization() }
+                } else {
+                    showReminderTimePicker = false
                 }
             }
 
-            if state.mealTimeReminderMinutes > 0 {
+            if state.mealTimeReminderMinutes > 0, showReminderTimePicker {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(spacing: 8) {
                         ForEach(state.mealTimeReminderPresets, id: \.self) { preset in
@@ -197,7 +220,6 @@ extension Treatments {
             let isSelected = Int(state.mealTimeReminderMinutes) == minutes
 
             return Button {
-                state.mealTimeReminderSetByHand = true
                 state.mealTimeReminderMinutes = Decimal(minutes)
             } label: {
                 Text(label)
@@ -587,10 +609,6 @@ extension Treatments {
                     }
                 }
             }
-            .onChange(of: state.carbs) { state.updateAutomaticMealTimeReminder() }
-            .onChange(of: state.amount) { state.updateAutomaticMealTimeReminder() }
-            .onChange(of: state.currentBG) { state.updateAutomaticMealTimeReminder() }
-            .onChange(of: state.externalInsulin) { state.updateAutomaticMealTimeReminder() }
             .onDisappear {
                 state.isActive = false
                 state.addButtonPressed = false

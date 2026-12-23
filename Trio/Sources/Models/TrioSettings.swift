@@ -82,13 +82,13 @@ struct TrioSettings: JSON, Equatable, Encodable {
     var sweetMeals: Bool = false
     var sweetMealFactor: Decimal = 1
     var mealTimeReminderEnabled: Bool = true
-    var mealTimeReminderPresets: [Decimal] = MealTimeReminderAutoArm.defaultPresets
-    /// Olivia 1.0: saved with the settings to show that the automatic reminder was already switched on once.
-    var mealTimeReminderAutoArmApplied: Bool = true
+    var mealTimeReminderPresets: [Decimal] = [8, 15, 30]
+    /// Olivia 1.0: saved with the settings to show that this version's defaults were already applied once.
+    var oliviaDefaultsApplied: Bool = true
     var displayPresets: Bool = true
     var confirmBolus: Bool = false
     var enableQuickPickTreatments: Bool = false
-    var useLiveActivity: Bool = false
+    var useLiveActivity: Bool = true
     var lockScreenView: LockScreenView = .simple
     var smartStackView: LockScreenView = .simple
     var liveActivitySimpleFontSize: LiveActivityFontSize = .large
@@ -247,17 +247,17 @@ extension TrioSettings: Decodable {
             settings.sweetMealFactor = sweetMealFactor
         }
 
-        // Olivia 1.0: settings saved by regular Trio hold its "off" default, so the stored reminder values
-        // are only used once this version has saved them itself.
-        let autoArmApplied = (try? container.decode(Bool.self, forKey: .mealTimeReminderAutoArmApplied)) ?? false
+        // Olivia 1.0: settings saved by regular Trio hold its "off" defaults, so the stored reminder and
+        // Live Activity values are only used once this version has saved them itself.
+        let oliviaDefaultsApplied = (try? container.decode(Bool.self, forKey: .oliviaDefaultsApplied)) ?? false
 
-        if autoArmApplied,
+        if oliviaDefaultsApplied,
            let mealTimeReminderEnabled = try? container.decode(Bool.self, forKey: .mealTimeReminderEnabled)
         {
             settings.mealTimeReminderEnabled = mealTimeReminderEnabled
         }
 
-        if autoArmApplied,
+        if oliviaDefaultsApplied,
            let mealTimeReminderPresets = try? container.decode([Decimal].self, forKey: .mealTimeReminderPresets)
         {
             settings.mealTimeReminderPresets = TrioSettings.normalizedMealTimeReminderPresets(mealTimeReminderPresets)
@@ -406,7 +406,9 @@ extension TrioSettings: Decodable {
             settings.enableQuickPickTreatments = legacyValue
         }
 
-        if let useLiveActivity = try? container.decode(Bool.self, forKey: .useLiveActivity) {
+        if oliviaDefaultsApplied,
+           let useLiveActivity = try? container.decode(Bool.self, forKey: .useLiveActivity)
+        {
             settings.useLiveActivity = useLiveActivity
         }
 

@@ -53,6 +53,7 @@ final class LiveActivityData: ObservableObject {
 @available(iOS 16.2, *) final class LiveActivityManager: Injectable, ObservableObject, SettingsObserver {
     @Injected() private var settingsManager: SettingsManager!
     @Injected() private var broadcaster: Broadcaster!
+    @Injected() private var mealTimeReminderService: MealTimeReminderService!
     @Injected() private var storage: FileStorage!
     @Injected() private var glucoseStorage: GlucoseStorage!
     @Injected() private var iobService: IOBService!
@@ -112,6 +113,12 @@ final class LiveActivityData: ObservableObject {
             }
         notificationCenter
             .addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: nil) { [weak self] _ in
+                Task { @MainActor in
+                    await self?.pushCurrentContent()
+                }
+            }
+        notificationCenter
+            .addObserver(forName: .mealTimeReminderDidChange, object: nil, queue: nil) { [weak self] _ in
                 Task { @MainActor in
                     await self?.pushCurrentContent()
                 }
@@ -270,7 +277,8 @@ final class LiveActivityData: ObservableObject {
             } else {
                 let content = ActivityContent(
                     state: state,
-                    staleDate: min(state.date ?? Date.now, Date.now).addingTimeInterval(360)
+                    staleDate: min(state.date ?? Date.now, Date.now).addingTimeInterval(360),
+                    relevanceScore: state.relevanceScore
                 )
                 // Before the update, check if currentActivity is still valid
                 if let stillCurrent = self.currentActivity, stillCurrent.activity.id == currentActivity.activity.id {
@@ -337,7 +345,8 @@ final class LiveActivityData: ObservableObject {
                 // Update the newly created activity with actual data
                 let updateContent = ActivityContent(
                     state: state,
-                    staleDate: Date.now.addingTimeInterval(5 * 60)
+                    staleDate: Date.now.addingTimeInterval(5 * 60),
+                    relevanceScore: state.relevanceScore
                 )
                 await activity.update(updateContent)
                 debug(.liveActivity, "Set initial content for Live Activity \(activity.id)")
@@ -405,7 +414,7 @@ final class LiveActivityData: ObservableObject {
             return
         }
 
-        let content = LiveActivityAttributes.ContentState(
+        var content = LiveActivityAttributes.ContentState(
             new: bg,
             prev: prevGlucose,
             units: settings.units,
@@ -417,7 +426,16 @@ final class LiveActivityData: ObservableObject {
             tempTarget: data.tempTarget,
             widgetItems: data.widgetItems
         )
+        if let fireDate = mealTimeReminderService.pendingReminder?.fireDate, fireDate > Date.now {
+            content.mealReminderFireDate = fireDate
+        }
 
         await pushUpdate(content)
     }
+}
+
+private extension LiveActivityAttributes.ContentState {
+    /// iOS shows only one of an app's Live Activities in the Dynamic Island. While a meal-time reminder
+    /// runs, prefer this one, because it shows both the glucose and the countdown.
+    var relevanceScore: Double { mealReminderFireDate == nil ? 0 : 100 }
 }

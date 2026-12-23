@@ -123,6 +123,7 @@ protocol MealTimeReminderService: AnyObject {
         expiryTask?.cancel()
         expiryTask = nil
         pendingReminder = reminder
+        Foundation.NotificationCenter.default.post(name: .mealTimeReminderDidChange, object: nil)
 
         guard let reminder else {
             UserDefaults.standard.removeObject(forKey: Self.pendingReminderDefaultsKey)
@@ -279,6 +280,11 @@ protocol MealTimeReminderService: AnyObject {
             return String(localized: "Time to eat!")
         }
     }
+}
+
+extension Foundation.Notification.Name {
+    /// Posted when a meal-time reminder starts, ends or is canceled.
+    static let mealTimeReminderDidChange = Foundation.Notification.Name("Trio.mealTimeReminderDidChange")
 }
 
 extension Alert.Identifier {

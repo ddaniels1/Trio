@@ -63,7 +63,7 @@ extension LiveActivitySettings {
                         label: String(localized: "Enable Live Activity"),
                         miniHint: String(localized: "Display customizable data on Lock Screen and Dynamic Island."),
                         verboseHint: VStack(alignment: .leading, spacing: 10) {
-                            Text("Default: OFF").bold()
+                            Text("Default: ON").bold()
                             VStack(alignment: .leading, spacing: 10) {
                                 Text(
                                     "With Live Activities enabled, Trio displays your choice of the following current data on your iPhone's Lock Screen and in the Dynamic Island:"
