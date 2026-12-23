@@ -318,11 +318,30 @@ extension Settings {
                                     }
                                 }
 
+                                NavigationLink(destination: OliviaVersionNotesView()) {
+                                    HStack {
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text("Release Notes")
+                                                .foregroundColor(.primary)
+
+                                            Text(verbatim: "Olivia \(OliviaVersion.current.version)")
+                                                .font(.caption)
+                                                .foregroundColor(.secondary)
+                                        }
+
+                                        Spacer()
+
+                                        Text(verbatim: OliviaVersion.current.date)
+                                            .font(.caption)
+                                            .foregroundColor(.secondary)
+                                    }
+                                }
+
                                 if !releaseNotesService.previousReleases.isEmpty {
                                     NavigationLink(
                                         destination: ReleaseNotesListView(releases: releaseNotesService.previousReleases)
                                     ) {
-                                        Text("Release Notes")
+                                        Text("Prior Release Notes")
                                             .foregroundColor(.primary)
                                     }
                                 }
