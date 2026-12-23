@@ -126,7 +126,10 @@ extension Treatments {
         private var reminderMinutesBinding: Binding<Int> {
             Binding(
                 get: { min(max(Int(state.mealTimeReminderMinutes), 0), 60) },
-                set: { state.mealTimeReminderMinutes = Decimal($0) }
+                set: {
+                    state.mealTimeReminderSetByHand = true
+                    state.mealTimeReminderMinutes = Decimal($0)
+                }
             )
         }
 
@@ -136,6 +139,7 @@ extension Treatments {
             Binding(
                 get: { state.mealTimeReminderMinutes > 0 },
                 set: { isOn in
+                    state.mealTimeReminderSetByHand = true
                     if isOn, state.mealTimeReminderMinutes <= 0 {
                         state.mealTimeReminderMinutes = state.mealTimeReminderPresets.first ?? 15
                     } else if !isOn {
@@ -147,7 +151,7 @@ extension Treatments {
 
         /// "Remind Me to Eat" row: a checkbox that reveals preset buttons (the values configured
         /// in settings) on the left and a minutes wheel for fine control on the right.
-        /// The checkbox starts unchecked every time the calculator opens.
+        /// The checkbox starts unchecked and is ticked automatically for a meal bolus.
         @ViewBuilder private func mealTimeReminderRow() -> some View {
             HStack {
                 Text("Remind Me to Eat")
@@ -193,6 +197,7 @@ extension Treatments {
             let isSelected = Int(state.mealTimeReminderMinutes) == minutes
 
             return Button {
+                state.mealTimeReminderSetByHand = true
                 state.mealTimeReminderMinutes = Decimal(minutes)
             } label: {
                 Text(label)
@@ -582,6 +587,10 @@ extension Treatments {
                     }
                 }
             }
+            .onChange(of: state.carbs) { state.updateAutomaticMealTimeReminder() }
+            .onChange(of: state.amount) { state.updateAutomaticMealTimeReminder() }
+            .onChange(of: state.currentBG) { state.updateAutomaticMealTimeReminder() }
+            .onChange(of: state.externalInsulin) { state.updateAutomaticMealTimeReminder() }
             .onDisappear {
                 state.isActive = false
                 state.addButtonPressed = false

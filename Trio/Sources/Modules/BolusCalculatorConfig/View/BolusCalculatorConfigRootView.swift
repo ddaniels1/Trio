@@ -193,12 +193,12 @@ extension BolusCalculatorConfig {
                                 }
                             ),
                             verboseHint: VStack(alignment: .leading, spacing: 10) {
-                                Text("Default: OFF").bold()
+                                Text("Default: ON").bold()
                                 Text(
                                     "Enabling this option adds a \"Remind Me to Eat\" row to the bolus calculator. When enabled for a meal, it lets you set a timer based on your configured presets."
                                 )
                                 Text(
-                                    "Set how many minutes before eating you want to bolus. The reminder starts off for each meal. Once the bolus is confirmed, an alarm counts down until it is time to eat."
+                                    "Set how many minutes before eating you want to bolus. The reminder is ticked automatically when you enter both carbs and a bolus, unless glucose is below 70 mg/dL, and you can untick it. Once the bolus is confirmed, an alarm counts down until it is time to eat."
                                 )
                             },
                             label: String(localized: "Enable Meal-Time Reminder Option")

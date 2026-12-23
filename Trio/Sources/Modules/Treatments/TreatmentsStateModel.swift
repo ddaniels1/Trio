@@ -95,6 +95,9 @@ extension Treatments {
 
         var mealTimeReminderMinutes: Decimal = 0
 
+        /// Set once the reminder is changed by hand, so the automatic tick leaves it alone.
+        var mealTimeReminderSetByHand: Bool = false
+
         /// Preset lead times offered as quick buttons next to the picker; configured in the
         /// bolus calculator settings.
         var mealTimeReminderPresets: [Decimal] = [15, 30]
@@ -254,6 +257,21 @@ extension Treatments {
             // Leave any scheduled alarm alone: this runs on dismissal, when a just-set
             // meal-time reminder starts counting down.
             mealTimeReminderMinutes = 0
+            mealTimeReminderSetByHand = false
+        }
+
+        /// Olivia 1.0: ticks or unticks "Remind Me to Eat" to match the entered meal and bolus.
+        @MainActor func updateAutomaticMealTimeReminder() {
+            mealTimeReminderMinutes = MealTimeReminderAutoArm.minutes(
+                current: mealTimeReminderMinutes,
+                setByHand: mealTimeReminderSetByHand,
+                enabled: mealTimeReminderEnabled,
+                carbs: carbs,
+                bolus: amount,
+                isExternalInsulin: externalInsulin,
+                glucose: currentBG,
+                presets: mealTimeReminderPresets
+            )
         }
 
         private func setupBolusStateConcurrently() {
@@ -368,8 +386,10 @@ extension Treatments {
             sweetMealFactor = settings.settings.sweetMealFactor
             mealTimeReminderEnabled = settings.settings.mealTimeReminderEnabled
             mealTimeReminderMinutes = 0
+            mealTimeReminderSetByHand = false
 
             mealTimeReminderPresets = TrioSettings.normalizedMealTimeReminderPresets(settings.settings.mealTimeReminderPresets)
+            updateAutomaticMealTimeReminder()
             displayPresets = settings.settings.displayPresets
             confirmBolus = settings.settings.confirmBolus
             forecastDisplayType = settings.settings.forecastDisplayType

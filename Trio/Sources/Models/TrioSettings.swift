@@ -81,8 +81,10 @@ struct TrioSettings: JSON, Equatable, Encodable {
     var fattyMealFactor: Decimal = 0.7
     var sweetMeals: Bool = false
     var sweetMealFactor: Decimal = 1
-    var mealTimeReminderEnabled: Bool = false
-    var mealTimeReminderPresets: [Decimal] = [15, 30]
+    var mealTimeReminderEnabled: Bool = true
+    var mealTimeReminderPresets: [Decimal] = MealTimeReminderAutoArm.defaultPresets
+    /// Olivia 1.0: saved with the settings to show that the automatic reminder was already switched on once.
+    var mealTimeReminderAutoArmApplied: Bool = true
     var displayPresets: Bool = true
     var confirmBolus: Bool = false
     var enableQuickPickTreatments: Bool = false
@@ -245,11 +247,19 @@ extension TrioSettings: Decodable {
             settings.sweetMealFactor = sweetMealFactor
         }
 
-        if let mealTimeReminderEnabled = try? container.decode(Bool.self, forKey: .mealTimeReminderEnabled) {
+        // Olivia 1.0: settings saved by regular Trio hold its "off" default, so the stored reminder values
+        // are only used once this version has saved them itself.
+        let autoArmApplied = (try? container.decode(Bool.self, forKey: .mealTimeReminderAutoArmApplied)) ?? false
+
+        if autoArmApplied,
+           let mealTimeReminderEnabled = try? container.decode(Bool.self, forKey: .mealTimeReminderEnabled)
+        {
             settings.mealTimeReminderEnabled = mealTimeReminderEnabled
         }
 
-        if let mealTimeReminderPresets = try? container.decode([Decimal].self, forKey: .mealTimeReminderPresets) {
+        if autoArmApplied,
+           let mealTimeReminderPresets = try? container.decode([Decimal].self, forKey: .mealTimeReminderPresets)
+        {
             settings.mealTimeReminderPresets = TrioSettings.normalizedMealTimeReminderPresets(mealTimeReminderPresets)
         }
 
