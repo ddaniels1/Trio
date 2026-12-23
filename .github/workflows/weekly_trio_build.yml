@@ -1,0 +1,21 @@
+name: Weekly Trio Build
+run-name: Weekly Trio Build (${{ github.ref_name }})
+
+# Added to this fork only; not part of nightscout/Trio.
+# Every Sunday: builds if Trio has updates, or if it is the 2nd Sunday of the month.
+# Otherwise the run is cancelled on purpose and shows as grey.
+on:
+  schedule:
+    - cron: "43 9 * * 0" # Sunday at 09:43 UTC
+  workflow_dispatch:
+
+jobs:
+  weekly:
+    name: Weekly
+    uses: ./.github/workflows/build_trio.yml
+    with:
+      run_type: weekly
+    secrets: inherit
+    permissions:
+      contents: write
+      actions: write
