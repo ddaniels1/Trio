@@ -13,6 +13,11 @@ final class TrioWatchAppDelegate: NSObject, WKApplicationDelegate {
     private var heldBluetoothTask: WKRefreshBackgroundTask?
     private var heldSince: Date?
 
+    /// Relaunched after a crash while water mode's workout session was running.
+    func handleActiveWorkoutRecovery() {
+        Task { @MainActor in WaterMode.shared.recover() }
+    }
+
     func handle(_ backgroundTasks: Set<WKRefreshBackgroundTask>) {
         // not always on main: a Bluetooth task can arrive on CoreBluetooth's queue, and all below is main-only
         guard Thread.isMainThread else {

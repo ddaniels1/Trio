@@ -6,6 +6,14 @@
 	<array>
 		<string>bluetooth-central</string>
 	</array>
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>workout-processing</string>
+	</array>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Water mode runs as a swim session so your watch can tap your wrist with the screen off. Trio does not read your workouts.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Water mode runs as a swim session so your watch can tap your wrist with the screen off. No workout is saved.</string>
 	<key>AppGroupID</key>
 	<string>$(APP_GROUP_ID)</string>
 </dict>

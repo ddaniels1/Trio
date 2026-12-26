@@ -28,6 +28,28 @@ enum OliviaVersion {
     /// Newest first.
     static let releases: [Release] = [
         Release(
+            version: "1.1",
+            date: "December 25, 2026",
+            trioVersion: "1.1.0",
+            features: [
+                Feature(
+                    title: "Water mode on Apple Watch",
+                    detail: "Tap the drop on the watch's main screen. The watch taps your wrist 30 seconds before a glucose reading is due, so you have time to lift your arm out of the water.",
+                    icon: "drop.fill"
+                ),
+                Feature(
+                    title: "Every 5, 10, 15 or 30 minutes",
+                    detail: "Below 100 mg/dL and dropping, or after a missed reading, it goes back to every 5 minutes by itself.",
+                    icon: "timer"
+                ),
+                Feature(
+                    title: "Snooze for 30 minutes",
+                    detail: "Snoozing pauses only the water mode taps. Low glucose alarms still work.",
+                    icon: "bell.slash.fill"
+                )
+            ]
+        ),
+        Release(
             version: "1.0",
             date: "December 22, 2026",
             trioVersion: "1.1.0",

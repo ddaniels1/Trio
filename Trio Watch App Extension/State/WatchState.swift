@@ -964,6 +964,7 @@ import WidgetKit
         defer {
             scheduleOwnReadingExpiry(now: now)
             saveComplicationSnapshot()
+            Task { @MainActor in WaterMode.shared.readingsChanged() }
         }
         ownReadings.removeAll { $0.dateString < now.addingTimeInterval(-6 * 60 * 60) }
         let range = glucoseRange

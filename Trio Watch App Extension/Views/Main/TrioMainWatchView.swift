@@ -14,6 +14,7 @@ struct TrioMainWatchView: View {
     // view visbility
     @State private var showingTreatmentMenuSheet: Bool = false
     @State private var showingOverrideSheet: Bool = false
+    @State private var showingWaterMode: Bool = false
     // navigation flag for meal bolus combo
     @State private var continueToBolus = false
     @State private var navigationPath = NavigationPath()
@@ -111,6 +112,21 @@ struct TrioMainWatchView: View {
                                     7 // Font .body == 14, so half of default size for the SF Symbol image
                             )
                     }
+
+                    Button {
+                        showingWaterMode = true
+                    } label: {
+                        Image(systemName: WaterMode.shared.isActive ? "drop.fill" : "drop")
+                            .foregroundStyle(.cyan)
+                            .frame(width: 40, height: 40)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Water Mode"))
+                    .position(
+                        x: WKInterfaceDevice.current().screenBounds.width - 20,
+                        y: (WKInterfaceDevice.current().screenBounds.height / 4) - 7
+                    )
                 }.tag(0)
 
                 // Page 2: Glucose chart
@@ -207,6 +223,9 @@ struct TrioMainWatchView: View {
                     // reset the conditional navigation flag when opening
                     continueToBolus = false
                 }
+            }
+            .sheet(isPresented: $showingWaterMode) {
+                WaterModeView()
             }
             .sheet(isPresented: $showingOverrideSheet) {
                 OverridePresetsView(
