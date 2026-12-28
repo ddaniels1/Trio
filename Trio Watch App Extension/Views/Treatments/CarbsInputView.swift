@@ -9,7 +9,6 @@ struct CarbsInputView: View {
     @FocusState private var isCrownFocused: Bool // Manage crown focus
 
     let state: WatchState
-    let continueToBolus: Bool
 
     private var effectiveCarbsLimit: Double {
         Double(truncating: state.maxCarbs as NSNumber)
@@ -22,8 +21,7 @@ struct CarbsInputView: View {
     )
 
     var body: some View {
-        let buttonLabel = continueToBolus ? String(localized: "Proceed", comment: "Button Label to Proceed to Bolus on Watch") :
-            String(localized: "Log Carbs", comment: "Button Label to Log Carbs on Watch")
+        let isAmountValid = carbsAmount > 0.0 && carbsAmount <= effectiveCarbsLimit
 
         // TODO: introduce meal setting fpu enablement to conditional handle FPU
         VStack {
@@ -89,18 +87,24 @@ struct CarbsInputView: View {
                     .foregroundColor(.loopRed)
             }
 
-            Button(buttonLabel) {
-                if continueToBolus {
-                    state.carbsAmount = Int(min(carbsAmount, effectiveCarbsLimit))
-                    navigationPath.append(NavigationDestinations.bolusInput)
-                } else {
-                    state.sendCarbsEntry(Int(min(carbsAmount, effectiveCarbsLimit)))
-                    navigationPath.append(NavigationDestinations.acknowledgmentPending)
-                }
+            // The carbs are sent with the bolus, or from the bolus screen when no insulin is wanted
+            Button(String(localized: "Bolus", comment: "Button Label to Proceed to Bolus on Watch")) {
+                state.beginMealBolus(carbs: Int(min(carbsAmount, effectiveCarbsLimit)))
+                navigationPath.append(NavigationDestinations.bolusInput)
             }
             .buttonStyle(.bordered)
             .tint(.orange)
-            .disabled(!(carbsAmount > 0.0) || carbsAmount > effectiveCarbsLimit)
+            .disabled(!isAmountValid)
+
+            Button(String(localized: "Carbs Only", comment: "Button Label to Log Carbs without a Bolus on Watch")) {
+                state.sendCarbsEntry(Int(min(carbsAmount, effectiveCarbsLimit)))
+                navigationPath.append(NavigationDestinations.acknowledgmentPending)
+            }
+            .buttonStyle(.borderless)
+            .font(.footnote)
+            .foregroundStyle(isAmountValid ? Color.orange : Color.secondary)
+            .padding(.top, 6) // apart from Bolus, so neither is tapped by mistake
+            .disabled(!isAmountValid)
         }
         .background(trioBackgroundColor)
         // The entry's 2 min clock restarts whenever the user touches it

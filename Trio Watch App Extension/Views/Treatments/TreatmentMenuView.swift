@@ -9,8 +9,7 @@ struct TreatmentMenuView: View {
     // Define in array to achieve custom order of treatment options
     let treatments: [TreatmentOption] = [
         .meal, // First
-        .bolus, // Second
-        .mealBolusCombo // Third
+        .bolus // Second
     ]
 
     private var iconSize: CGFloat {
@@ -59,9 +58,6 @@ struct TreatmentMenuView: View {
                             case .bolus:
                                 bolusIcon
                                 Text(treatment.displayName)
-                            case .mealBolusCombo:
-                                mealIcon
-                                bolusIcon
                             }
                         }
                         .foregroundColor(.white)
@@ -97,13 +93,11 @@ struct TreatmentMenuView: View {
 enum TreatmentOption: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
-    case mealBolusCombo
     case meal
     case bolus
 
     var displayName: String {
         switch self {
-        case .mealBolusCombo: return String(localized: "Meal & Bolus", comment: "Watch App Treatment Option 'Meal & Bolus'")
         case .meal: return String(localized: "Meal", comment: "Watch App Treatment Option 'Meal'")
         case .bolus: return String(localized: "Bolus", comment: "Watch App Treatment Option 'Bolus'")
         }

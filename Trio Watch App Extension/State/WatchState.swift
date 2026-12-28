@@ -275,6 +275,13 @@ import WidgetKit
         return now.timeIntervalSince(entryEditedAt) <= Self.entryLifetime
     }
 
+    /// Takes a meal's carbs to the bolus screen. Drops the recommendation for an earlier amount, so that going back
+    /// to change the carbs never leaves the old dose filled in if the phone doesn't answer.
+    func beginMealBolus(carbs: Int) {
+        carbsAmount = carbs
+        recommendedBolus = 0
+    }
+
     /// Ends the entry: clears amounts, the recommendation and the confirmation progress
     func clearEntry() {
         bolusAmount = 0

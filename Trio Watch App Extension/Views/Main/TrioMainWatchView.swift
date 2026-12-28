@@ -14,8 +14,6 @@ struct TrioMainWatchView: View {
     // view visbility
     @State private var showingTreatmentMenuSheet: Bool = false
     @State private var showingOverrideSheet: Bool = false
-    // navigation flag for meal bolus combo
-    @State private var continueToBolus = false
     @State private var navigationPath = NavigationPath()
 
     // treatments
@@ -203,10 +201,6 @@ struct TrioMainWatchView: View {
                 TreatmentMenuView(deviceType: state.deviceType, selectedTreatment: $selectedTreatment) {
                     handleTreatmentSelection()
                 }
-                .onAppear {
-                    // reset the conditional navigation flag when opening
-                    continueToBolus = false
-                }
             }
             .sheet(isPresented: $showingOverrideSheet) {
                 OverridePresetsView(
@@ -237,8 +231,7 @@ struct TrioMainWatchView: View {
                 case .carbsInput:
                     CarbsInputView(
                         navigationPath: $navigationPath,
-                        state: state,
-                        continueToBolus: continueToBolus
+                        state: state
                     )
                 case .bolusInput:
                     BolusInputView(
@@ -256,8 +249,6 @@ struct TrioMainWatchView: View {
             }
             .onChange(of: navigationPath) { _, newPath in
                 if newPath.isEmpty {
-                    // Reset conditional view navigation when returning to root view
-                    continueToBolus = false
                     // Back on the main screen, so no entry is in progress
                     state.clearEntry()
                 }
@@ -321,9 +312,6 @@ struct TrioMainWatchView: View {
             // Reset carbs amount when directly going to bolus input
             state.carbsAmount = 0
             navigationPath.append(NavigationDestinations.bolusInput)
-        case .mealBolusCombo:
-            continueToBolus = true // Explicitely set subsequent view navigation
-            navigationPath.append(NavigationDestinations.carbsInput)
         }
     }
 }

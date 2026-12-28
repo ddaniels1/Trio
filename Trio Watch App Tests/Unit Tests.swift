@@ -292,6 +292,20 @@ import WatchKit
         expectEntryCleared()
     }
 
+    @Test("The menu offers Meal and Bolus") func testTreatmentOptions() {
+        #expect(TreatmentOption.allCases == [.meal, .bolus])
+    }
+
+    @Test("Proceeding with new carbs drops the dose recommended for the earlier amount") func testChangedCarbsDropRecommendation() {
+        watchState.beginMealBolus(carbs: 40)
+        watchState.recommendedBolus = 3.3
+
+        watchState.beginMealBolus(carbs: 10)
+
+        #expect(watchState.carbsAmount == 10)
+        #expect(watchState.recommendedBolus == 0)
+    }
+
     @Test("Returning to the app clears an entry older than 2 minutes") func testStaleEntryExpiresOnReturn() throws {
         enterMealBolus()
 
