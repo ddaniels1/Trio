@@ -1,0 +1,27 @@
+name: Weekly Olivia Build
+run-name: Weekly Olivia Build
+
+# Added to this fork only; not part of nightscout/Trio.
+# Every Sunday: starts "4. Build Trio" on the Olivia branch as a weekly run. That run merges the latest official
+# Trio and builds if there are updates, or if it is the 2nd Sunday of the month. If the merge conflicts, it fails
+# and nothing is built. The build goes to the David Test group only.
+# Schedules run only from the default branch, so this file lives on main and starts the other branch's run.
+on:
+  schedule:
+    - cron: "43 13 * * 0" # Sunday at 13:43 UTC
+  workflow_dispatch:
+
+env:
+  OLIVIA_BRANCH: olivia-1.0 # change this when a new Olivia version gets its own branch
+
+jobs:
+  start:
+    name: Start
+    runs-on: ubuntu-26.04
+    permissions:
+      actions: write
+    steps:
+      - name: Start the Olivia build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build_trio.yml --repo "$GITHUB_REPOSITORY" --ref "$OLIVIA_BRANCH" -f run_type=weekly

@@ -113,6 +113,12 @@ rescue StandardError => e
   nil
 end
 
+# The TestFlight group offered a build of this branch. Plain Trio goes to its own testers; everything else goes to
+# David Test, to be tried before it is added to the Olivia group by hand.
+def testflight_group(branch)
+  branch.delete_prefix("origin/") == "main" ? "Regular Trio" : "David Test"
+end
+
 # limit lane names to letters and underscores
 platform :ios do
   desc "Build Trio"
@@ -267,11 +273,19 @@ platform :ios do
       nil
     end || "en-US"
 
+    group = testflight_group(git_branch)
+    UI.message("Sending this build to the TestFlight group: #{group}")
+
+    # A build can only be added to a group once Apple has processed it, so wait for that.
+    # submit_beta_review is on by default when groups are named; these are internal groups, which need no review.
     upload_to_testflight(
       api_key: api_key,
       skip_submission: false,
       ipa: "Trio.ipa",
-      skip_waiting_for_build_processing: true,
+      skip_waiting_for_build_processing: false,
+      wait_processing_timeout_duration: 3600,
+      groups: [group],
+      submit_beta_review: false,
       changelog: notes,
       localized_build_info: {
         "default" => { whats_new: notes },
