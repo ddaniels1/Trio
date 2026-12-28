@@ -4,6 +4,12 @@ on:
   # No schedule: GitHub disables scheduled build workflows in forks. Start by hand.
   # workflow_call and run_type "weekly" are kept for a future scheduled caller.
   workflow_dispatch:
+    inputs:
+      run_type:
+        description: "manual (always build) or weekly (build only if there are updates or a monthly build is due)"
+        type: choice
+        options: [manual, weekly]
+        default: manual
   workflow_call:
     inputs:
       run_type:
@@ -230,6 +236,10 @@ jobs:
   build:
     name: Build
     needs: [check_status]
+    # One build at a time across branches: each takes the next TestFlight build number.
+    concurrency:
+      group: testflight-build
+      cancel-in-progress: false
     runs-on: macos-26-intel
     permissions:
       contents: write
