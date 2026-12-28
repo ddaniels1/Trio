@@ -113,7 +113,7 @@ rescue StandardError => e
   nil
 end
 
-# "Olivia 1.1: Water mode on Apple Watch", from the newest entry in OliviaVersion.swift: this fork's
+# "Olivia 1.0: Remind Me to Eat is always there", from the newest entry in OliviaVersion.swift: this fork's
 # own version, which Apple's version and build numbers can't show. Nil where the file is missing.
 def olivia_label(path)
   newest = File.read(path, encoding: "UTF-8")[/static let releases.*/m]
@@ -267,7 +267,10 @@ platform :ios do
     on_main = dev_version.split(".").length != 4
     version_note = on_main ? "" : " "+dev_version
     notes = git_branch+version_note+" "+last_git_commit[:abbreviated_commit_hash]
-    label = olivia_label("#{GITHUB_WORKSPACE}/Trio/Sources/Services/ReleaseNotes/OliviaVersion.swift")
+    # Only main and the olivia-* branches are Olivia versions. Any other branch goes by its own name until it is
+    # merged into one.
+    olivia_release = git_branch.delete_prefix("origin/").match?(/\A(main|olivia-.+)\z/)
+    label = olivia_label("#{GITHUB_WORKSPACE}/Trio/Sources/Services/ReleaseNotes/OliviaVersion.swift") if olivia_release
     notes = "#{label}. Branch: #{notes}" if label
     release_notes = on_main && bundled_release_notes("#{GITHUB_WORKSPACE}/Trio.ipa")
     notes += "\n\n"+release_notes if release_notes

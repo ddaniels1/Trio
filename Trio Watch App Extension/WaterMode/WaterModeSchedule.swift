@@ -12,6 +12,8 @@ struct WaterModeSchedule: Equatable {
     static let readingInterval: TimeInterval = 5 * 60
     /// How long before the reading the taps come.
     static let lead: TimeInterval = 30
+    /// How long after the reading was due to look whether it came.
+    static let checkAfter: TimeInterval = 75
     static let intervalChoices = [5, 10, 15, 30]
     static let snoozeMinutes = 30
     /// Below this and dropping, every reading is announced, whatever interval is chosen.
@@ -40,6 +42,14 @@ struct WaterModeSchedule: Equatable {
         guard lastAnnounced > startedAt, now > lastAnnounced.addingTimeInterval(Self.slotTolerance) else { return false }
         guard let latest = readings.last else { return true }
         return latest.date < lastAnnounced.addingTimeInterval(-Self.slotTolerance)
+    }
+
+    /// When to look whether the announced reading came. Nil once it is in, or once that moment has passed.
+    func pendingCheck(_ readings: [Reading], startedAt: Date, now: Date) -> Date? {
+        let check = lastAnnounced.addingTimeInterval(Self.checkAfter)
+        guard lastAnnounced > startedAt, now < check else { return nil }
+        if let latest = readings.last, latest.date >= lastAnnounced.addingTimeInterval(-Self.slotTolerance) { return nil }
+        return check
     }
 
     func effectiveMinutes(_ readings: [Reading], trendIsFalling: Bool, startedAt: Date, now: Date) -> Int {

@@ -64,6 +64,18 @@ import Testing
         #expect(effective(schedule(30, announced: 35), [reading(5, 140)], now: 34.8) == 30)
     }
 
+    @Test("Looks for the announced reading 75 s after it was due, until it is in") func pendingCheck() {
+        let announced = schedule(30, announced: 35)
+        func check(_ readings: [WaterModeSchedule.Reading], now: Double) -> Date? {
+            announced.pendingCheck(readings, startedAt: start, now: at(now))
+        }
+        #expect(check([reading(5, 140)], now: 34.6) == at(36.25))
+        #expect(check([reading(5, 140)], now: 36) == at(36.25))
+        #expect(check([reading(5, 140)], now: 36.25) == nil)
+        #expect(check([reading(35.1, 140)], now: 35.5) == nil)
+        #expect(schedule(30).pendingCheck([reading(-5, 140)], startedAt: start, now: at(0.5)) == nil)
+    }
+
     @Test("A snooze holds the taps, the low rule included") func snooze() {
         let snoozed = schedule(5, snoozed: 32)
         let next = snoozed.nextAnnouncement([reading(0, 120)], everyMinutes: 5, now: at(2))

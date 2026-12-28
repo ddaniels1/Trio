@@ -25,11 +25,24 @@ import WatchKit
     @ObservationIgnored private let store = HKHealthStore()
     @ObservationIgnored private var session: HKWorkoutSession?
     @ObservationIgnored private var timer: Task<Void, Never>?
+    /// Apart from the timer, so that a new reading or Trio coming to the front does not cut the taps short.
+    @ObservationIgnored private var taps: Task<Void, Never>?
+    /// When the timer next taps, or looks for a missed reading.
+    @ObservationIgnored private(set) var wakesAt: Date?
 
     var chosenMinutes: Int { schedule.chosenMinutes }
     var snoozedUntil: Date? { schedule.snoozedUntil.flatMap { $0 > Date() ? $0 : nil } }
 
-    override private init() {
+    /// One tap on the wrist, and the newest readings: replaced in tests.
+    @ObservationIgnored private let tap: @MainActor () -> Void
+    @ObservationIgnored private let readings: @MainActor () -> [WaterModeSchedule.Reading]
+
+    init(
+        tap: @escaping @MainActor () -> Void = { WKInterfaceDevice.current().play(.start) },
+        readings: @escaping @MainActor () -> [WaterModeSchedule.Reading] = WaterMode.shownReadings
+    ) {
+        self.tap = tap
+        self.readings = readings
         let saved = UserDefaults.standard.integer(forKey: Key.minutes)
         schedule = WaterModeSchedule(
             chosenMinutes: WaterModeSchedule.intervalChoices.contains(saved) ? saved : 5,
@@ -78,6 +91,8 @@ import WatchKit
         schedule.snoozedUntil = nil
         timer?.cancel()
         timer = nil
+        taps?.cancel()
+        wakesAt = nil
         UserDefaults.standard.removeObject(forKey: Key.startedAt)
         let ending = session
         session = nil
@@ -100,7 +115,7 @@ import WatchKit
         }
     }
 
-    private func activate(at date: Date) {
+    func activate(at date: Date) {
         isActive = true
         problem = nil
         startedAt = date
@@ -119,6 +134,7 @@ import WatchKit
     }
 
     func snooze() {
+        taps?.cancel()
         schedule.snoozedUntil = Date().addingTimeInterval(TimeInterval(WaterModeSchedule.snoozeMinutes * 60))
         reschedule()
     }
@@ -140,46 +156,57 @@ import WatchKit
         reschedule()
     }
 
+    /// Can be called at any moment: all it needs to pick up again is in `schedule`.
     private func reschedule() {
         timer?.cancel()
+        wakesAt = nil
         guard isActive else { return }
         let now = Date()
-        let readings = currentReadings()
-        effectiveMinutes = schedule.effectiveMinutes(
+        let readings = readings()
+        let minutes = schedule.effectiveMinutes(
             readings,
             trendIsFalling: trendIsFalling,
             startedAt: startedAt,
             now: now
         )
-        nextReading = schedule.nextAnnouncement(readings, everyMinutes: effectiveMinutes, now: now)
+        // the announced reading is still to come: a missed one brings the taps back to every 5 minutes
+        if let check = schedule.pendingCheck(readings, startedAt: startedAt, now: now) {
+            // whether it was missed is not known yet, so a shortened interval stays
+            effectiveMinutes = min(effectiveMinutes, minutes)
+            nextReading = schedule.lastAnnounced
+            wake(at: check) { $0.reschedule() }
+            return
+        }
+        effectiveMinutes = minutes
+        nextReading = schedule.nextAnnouncement(readings, everyMinutes: minutes, now: now)
         guard let nextReading else { return }
-        let delay = nextReading.addingTimeInterval(-WaterModeSchedule.lead).timeIntervalSince(now)
+        wake(at: nextReading.addingTimeInterval(-WaterModeSchedule.lead)) { $0.announce(nextReading) }
+    }
+
+    private func wake(at date: Date, then action: @escaping @MainActor (WaterMode) -> Void) {
+        wakesAt = date
         timer = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(max(delay, 0)), tolerance: .milliseconds(200))
-            guard !Task.isCancelled else { return }
-            await self?.announce(nextReading)
+            try? await Task.sleep(for: .seconds(max(date.timeIntervalSinceNow, 0)), tolerance: .milliseconds(200))
+            guard !Task.isCancelled, let self else { return }
+            action(self)
         }
     }
 
-    private func announce(_ reading: Date) async {
+    private func announce(_ reading: Date) {
         schedule.lastAnnounced = reading
         WatchLogger.shared.info(.lifecycle, "Water mode: tapping for the reading at \(reading)")
-        await Self.playStaccato()
-        guard isActive, !Task.isCancelled else { return }
-        // looks again once the reading should be in: a missed one brings the taps back to every 5 minutes
-        let check = reading.addingTimeInterval(75).timeIntervalSince(Date())
-        try? await Task.sleep(for: .seconds(max(check, 0)))
-        guard !Task.isCancelled else { return }
+        taps?.cancel()
+        taps = Task { [weak self] in await self?.playStaccato() }
         reschedule()
     }
 
     /// Quick, even taps in three bursts: unlike the slow triple of urgent low.
-    private static func playStaccato() async {
+    private func playStaccato() async {
         for burst in 0 ..< 3 {
             if burst > 0 { try? await Task.sleep(for: .milliseconds(700)) }
             for _ in 0 ..< 5 {
                 guard !Task.isCancelled else { return }
-                WKInterfaceDevice.current().play(.start)
+                tap()
                 try? await Task.sleep(for: .milliseconds(220))
             }
         }
@@ -195,7 +222,7 @@ import WatchKit
         }
     }
 
-    private func currentReadings() -> [WaterModeSchedule.Reading] {
+    static func shownReadings() -> [WaterModeSchedule.Reading] {
         let state = WatchState.shared
         let toMgdl = state.glucoseRange.isMmol ? 1 / 0.0555 : 1
         return state.glucoseValues.suffix(2).map { .init(date: $0.date, mgdl: $0.glucose * toMgdl) }
