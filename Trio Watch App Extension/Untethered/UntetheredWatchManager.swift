@@ -2671,9 +2671,13 @@ extension UntetheredWatchManager {
     /// The second look counts only this long after the first: a phone that loops talks to the pod in between.
     static let fallbackWitnessGap: TimeInterval = 3 * 60
     /// Each look waits this long after the reading, so the phone's loop for the same reading is already done.
+    /// A phone the watch can't hear reaches the pod about 5 to 12 s after the reading; a look sooner than 15 s would
+    /// more often land in the phone's turn and hold the phone's next loop.
     static let fallbackProbeDelay: TimeInterval = 15
-    /// How long a look keeps trying to reach the pod, as a takeover does (reads 8 s apart).
+    /// How long a look keeps trying to reach the pod (reads `lookReadInterval` apart).
     static let fallbackLookPatience: TimeInterval = 32
+    /// A look reads every 4 s, not a takeover's 8: more tries in the background time it has.
+    static let lookReadInterval: UInt64 = 4_000_000_000
     /// The wait, the look and a start fit in it.
     static let fallbackWitnessHold: TimeInterval = 70
     /// After a look found the phone at the pod, no look until the second reading after: about 10 minutes, measured from
@@ -2917,7 +2921,7 @@ extension UntetheredWatchManager {
             read = await readPump(pump)
             if read != nil { readAt = Date() }
             guard read == nil, !lookAbandoned, Date().timeIntervalSince(started) < Self.fallbackLookPatience else { break }
-            try? await Task.sleep(nanoseconds: Self.takeoverReadInterval)
+            try? await Task.sleep(nanoseconds: Self.lookReadInterval)
         }
         if !pump.isControlReleased { pump.releaseControl() }
         // laid over the phone's pod slot in the logs: a look in it can keep the phone's loop from the pod
