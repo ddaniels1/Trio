@@ -125,10 +125,14 @@ rescue StandardError => e
   nil
 end
 
-# The TestFlight group offered a build of this branch. Plain Trio goes to its own testers; everything else goes to
-# David Test, to be tried before it is added to the Olivia group by hand.
+# The TestFlight group offered a build of this branch. Plain Trio goes to its own testers and the olivia-* branches
+# to the Olivia group, which includes David. Everything else, such as feature/*, goes to David Test only.
 def testflight_group(branch)
-  branch.delete_prefix("origin/") == "main" ? "Regular Trio" : "David Test"
+  case branch.delete_prefix("origin/")
+  when "main" then "Regular Trio"
+  when /\Aolivia-.+\z/ then "Olivia"
+  else "David Test"
+  end
 end
 
 # limit lane names to letters and underscores
