@@ -199,7 +199,7 @@ extension BolusCalculatorConfig {
 
                         SettingHintRow(
                             miniHint: String(
-                                localized: "Ask for Face ID, Touch ID or the passcode before a bolus and before deleting insulin."
+                                localized: "Ask for Face ID, Touch ID or the passcode before a bolus, logging external insulin or deleting insulin."
                             ),
                             shouldDisplayHint: $shouldDisplayHint,
                             selectedVerboseHint: Binding(
@@ -212,7 +212,7 @@ extension BolusCalculatorConfig {
                             verboseHint: VStack(alignment: .leading, spacing: 10) {
                                 Text("Default: ON").bold()
                                 Text(
-                                    "When on, a bolus from the treatment screen, a quick-pick bolus and deleting insulin in the history ask for Face ID, Touch ID or the iPhone's passcode first."
+                                    "When on, a bolus from the treatment screen, a quick-pick bolus, logging external insulin and deleting insulin in the history ask for Face ID, Touch ID or the iPhone's passcode first."
                                 )
                                 Text(
                                     "When off, they go without that check: anyone holding the unlocked iPhone can bolus. Boluses from the Apple Watch and remote boluses are not affected either way."

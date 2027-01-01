@@ -105,7 +105,7 @@ struct TrioSettings: JSON, Equatable, Encodable {
     var sweetMeals: Bool = false
     var sweetMealFactor: Decimal = 1
     var mealTimeReminderEnabled: Bool = false
-    /// Face ID, Touch ID or the passcode before a bolus, a quick-pick bolus or deleting insulin (Settings › Treatments ›
+    /// Face ID, Touch ID or the passcode before a bolus, a quick-pick bolus, logging external insulin or deleting insulin (Settings › Treatments ›
     /// Bolus Calculator). Off: no check.
     var requireBolusAuthentication: Bool = true
     var mealTimeReminderPresets: [Decimal] = [15, 30]
