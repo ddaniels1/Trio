@@ -1968,17 +1968,7 @@ extension UntetheredWatchManager: PumpManagerDelegate {
             // one save for all of them: the pod's session waits for this call with its connection open, and each save
             // writes the full session state
             store.update { saved in
-                if replacePendingEvents {
-                    let dropped = saved.mutablePumpEventIDs.subtracting(identifiers)
-                    saved.removePumpEvents(dropped)
-                    saved.mutablePumpEventIDs = []
-                    for id in dropped {
-                        saved.keep(
-                            UntetheredRecord(key: UntetheredRecord.pumpEventKey(id), date: Date(), kind: .pumpEventDropped(id)),
-                            epoch: epoch
-                        )
-                    }
-                }
+                if replacePendingEvents { saved.dropPumpEvents(notIn: identifiers, epoch: epoch) }
                 for (event, identifier) in zip(events, identifiers) {
                     if event.dose?.isMutable == true { saved.mutablePumpEventIDs.insert(identifier) }
                     saved.upsertPumpEvent(

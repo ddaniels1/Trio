@@ -111,6 +111,27 @@ extension UntetheredWatchData {
         unsent.insert(record.id)
     }
 
+    /// A session starts from the phone's copy. What an earlier session left in progress is settled in it: still listed,
+    /// the pump's first report would drop it from the copy, and insulin on board would miss it.
+    mutating func startPumpHistory(_ history: [PumpHistoryEvent], tdd: [PumpHistoryEvent]) {
+        pumpHistory = history
+        tddPumpHistory = tdd
+        mutablePumpEventIDs = []
+    }
+
+    /// A complete pending report: events still in progress that it no longer contains never happened.
+    mutating func dropPumpEvents(notIn reported: [String], epoch: Int) {
+        let dropped = mutablePumpEventIDs.subtracting(reported)
+        removePumpEvents(dropped)
+        mutablePumpEventIDs = []
+        for id in dropped {
+            keep(
+                UntetheredRecord(key: UntetheredRecord.pumpEventKey(id), date: Date(), kind: .pumpEventDropped(id)),
+                epoch: epoch
+            )
+        }
+    }
+
     mutating func removePumpEvents(_ ids: Set<String>) {
         let rows = ids.union(ids.map(UntetheredAlgorithm.rateID))
         pumpHistory.removeAll { rows.contains($0.id) }

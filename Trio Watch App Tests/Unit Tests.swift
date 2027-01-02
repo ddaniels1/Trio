@@ -400,3 +400,78 @@ import WatchKit
         #expect(!g7.sameSensor(built, ["sensorID": "ABC123", "activatedAt": Date(timeIntervalSince1970: 1000)]))
     }
 }
+
+@Suite("Untethered: pump events in progress") struct UntetheredPendingPumpEventTests {
+    private let start = Date(timeIntervalSince1970: 1_798_853_635)
+
+    /// As the phone's copy and the watch keep a temp basal: duration and rate rows, and the one TDD counts.
+    private func tempBasal(_ id: String, at date: Date, minutes: Int) -> (history: [PumpHistoryEvent], tdd: PumpHistoryEvent) {
+        (
+            [
+                PumpHistoryEvent(id: id, type: .tempBasalDuration, timestamp: date, durationMin: minutes),
+                PumpHistoryEvent(
+                    id: UntetheredAlgorithm.rateID(id), type: .tempBasal, timestamp: date, rate: 0.3, temp: .absolute
+                )
+            ],
+            PumpHistoryEvent(id: id, type: .tempBasal, timestamp: date, amount: 0.3, duration: minutes)
+        )
+    }
+
+    private func droppedIDs(_ data: UntetheredWatchData, epoch: Int) -> [String] {
+        (data.pending[epoch] ?? [:]).values.compactMap { record in
+            if case let .pumpEventDropped(id) = record.kind { return id }
+            return nil
+        }
+    }
+
+    @Test(
+        "A temp basal running when a session ended stays in the next one's history",
+        arguments: [true, false]
+    ) func earlierSessionKeepsItsInsulin(relaunched: Bool) throws {
+        // 1 January 2027: 0.3 U/h from 17:33:55, still running at the hand-back at 17:46. The pod's first report in
+        // the session of 19:40 took it out of the phone's copy: IOB 0.15 instead of 0.166 U from the first loop on
+        let old = tempBasal("old", at: start, minutes: 30)
+        var data = UntetheredWatchData()
+        data.upsertPumpEvent(id: "old", history: old.history, tdd: old.tdd)
+        data.mutablePumpEventIDs = ["old"]
+        // no step of a hand-back in between: the phone may have taken the pod back without the watch
+        if relaunched { data = try JSONDecoder().decode(UntetheredWatchData.self, from: JSONEncoder().encode(data)) }
+
+        data.startPumpHistory(old.history, tdd: [old.tdd])
+        data.dropPumpEvents(notIn: ["new"], epoch: 2)
+
+        #expect(data.pumpHistory == old.history)
+        #expect(data.tddPumpHistory == [old.tdd])
+        // nor is the phone told to drop it
+        #expect(droppedIDs(data, epoch: 2).isEmpty)
+    }
+
+    @Test("A temp basal the pod no longer reports in its own session is still dropped") func sameSessionStillDrops() {
+        let kept = tempBasal("kept", at: start, minutes: 11)
+        let gone = tempBasal("gone", at: start + 3600, minutes: 30)
+        var data = UntetheredWatchData()
+        data.startPumpHistory(kept.history, tdd: [kept.tdd])
+        data.upsertPumpEvent(id: "gone", history: gone.history, tdd: gone.tdd)
+        data.mutablePumpEventIDs = ["gone"]
+
+        data.dropPumpEvents(notIn: [], epoch: 2)
+
+        #expect(data.pumpHistory == kept.history)
+        #expect(data.tddPumpHistory == [kept.tdd])
+        #expect(data.mutablePumpEventIDs.isEmpty)
+        #expect(droppedIDs(data, epoch: 2) == ["gone"])
+    }
+
+    @Test("A temp basal the pod still reports stays") func stillReportedStays() {
+        let running = tempBasal("running", at: start, minutes: 30)
+        var data = UntetheredWatchData()
+        data.upsertPumpEvent(id: "running", history: running.history, tdd: running.tdd)
+        data.mutablePumpEventIDs = ["running"]
+
+        data.dropPumpEvents(notIn: ["running"], epoch: 2)
+
+        #expect(data.pumpHistory == running.history)
+        #expect(data.tddPumpHistory == [running.tdd])
+        #expect(droppedIDs(data, epoch: 2).isEmpty)
+    }
+}
