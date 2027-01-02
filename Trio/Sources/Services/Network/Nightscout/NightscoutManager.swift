@@ -318,6 +318,11 @@ final class BaseNightscoutManager: NightscoutManager, Injectable {
     /// before ending their background task. Uploads are serialized per pipeline, so these
     /// may fire alongside the Core Data triggers for the same change without double-uploading.
     func setupNotification() {
+        // A failed sensor sends no more glucose, so its record can't wait for the next reading's upload.
+        Foundation.NotificationCenter.default.publisher(for: .sensorRecordsDidChange)
+            .sink { [weak self] _ in self?.requestUpload(.glucose) }
+            .store(in: &subscriptions)
+
         Foundation.NotificationCenter.default.publisher(for: .willUpdateOverrideConfiguration)
             .sink { [weak self] _ in
                 guard let self = self else { return }

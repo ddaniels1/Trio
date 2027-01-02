@@ -20,6 +20,8 @@ protocol GlucoseStorage {
     func getGlucoseForAlgorithm(shouldSmoothGlucose: Bool, fetchHours: Decimal) async throws -> [BloodGlucose]
     func getGlucoseNotYetUploadedToNightscout() async throws -> [BloodGlucose]
     func getCGMStateNotYetUploadedToNightscout() async throws -> [NightscoutTreatment]
+    /// Updates the record of every sensor with the ones the CGM knows about now.
+    func recordSensors(_ seen: [SensorRecord])
     func getGlucoseNotYetUploadedToHealth() async throws -> [BloodGlucose]
     func getManualGlucoseNotYetUploadedToHealth() async throws -> [BloodGlucose]
     func getGlucoseNotYetUploadedToTidepool() async throws -> [StoredGlucoseSample]
@@ -606,8 +608,30 @@ final class BaseGlucoseStorage: GlucoseStorage, Injectable {
         async let allValues: [NightscoutTreatment] = storage
             .retrieveAsync(OpenAPS.Monitor.cgmState, as: [NightscoutTreatment].self) ?? []
 
-        let (alreadyUploadedValues, allValuesSet) = await (alreadyUploaded, allValues)
-        return Array(Set(allValuesSet).subtracting(Set(alreadyUploadedValues)))
+        async let sensors: [SensorRecord] = storage
+            .retrieveAsync(OpenAPS.Monitor.sensorRecords, as: [SensorRecord].self) ?? []
+
+        let (alreadyUploadedValues, allValuesSet, records) = await (alreadyUploaded, allValues, sensors)
+        // A sensor's details grow after its change is uploaded, and Nightscout replaces an entry sent again.
+        return SensorRecord.attach(records, to: Array(Set(allValuesSet))).filter { change in
+            !alreadyUploadedValues.contains { $0 == change && $0.sensor == change.sensor }
+        }
+    }
+
+    func recordSensors(_ seen: [SensorRecord]) {
+        var changed: [SensorRecord]?
+        storage.transaction { storage in
+            let file = OpenAPS.Monitor.sensorRecords
+            let log = storage.retrieve(file, as: [SensorRecord].self) ?? []
+            let updated = SensorRecord.merge(seen, into: log)
+            guard updated != log else { return }
+            storage.save(updated, as: file)
+            changed = updated
+        }
+        guard let changed else { return }
+        info(.cgm, "Sensor record updated, \(changed.count) sensors")
+        SharedSensorRecords.save(changed)
+        Foundation.NotificationCenter.default.post(name: .sensorRecordsDidChange, object: nil)
     }
 
     // Fetch glucose that is not uploaded to Nightscout yet

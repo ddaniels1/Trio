@@ -36,6 +36,12 @@ final class PluginSource: GlucoseSource {
         cgmManager?.cgmManagerDelegate = self
         // didSet doesn't fire from the defining class's own init.
         publishCGMStatus()
+        processQueue.async { [weak self] in self?.recordSensors() }
+    }
+
+    private func recordSensors(of manager: CGMManager? = nil) {
+        guard let manager = manager ?? cgmManager, let seen = SensorRecord.seen(by: manager) else { return }
+        glucoseStorage.recordSensors(seen)
     }
 
     /// Republishes the manager's lifecycle/highlight to the subjects.
@@ -209,6 +215,8 @@ extension PluginSource: CGMManagerDelegate {
             guard let self = self else { return }
 
             dispatchPrecondition(condition: .onQueue(self.processQueue))
+
+            self.recordSensors(of: cgmManager)
 
             guard let fetchGlucoseManager = self.glucoseManager else {
                 debug(.cgm, "CGM state update ignored: no glucose manager")

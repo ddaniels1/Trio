@@ -26,6 +26,8 @@ struct NightscoutTreatment: JSON, Hashable, Equatable {
     var isProgrammedByPumpUI: Bool?
     /// Name of the profile a `Profile Switch` activates.
     var profile: String? = nil
+    /// The sensor a `Sensor Change` put on, for the Sensor Swap app.
+    var sensor: SensorRecord? = nil
 
     static let local = "Trio"
 
@@ -66,5 +68,6 @@ extension NightscoutTreatment {
         case fpuID
         case isProgrammedByPumpUI
         case profile
+        case sensor
     }
 }
