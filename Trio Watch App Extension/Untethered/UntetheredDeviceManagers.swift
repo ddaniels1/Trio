@@ -19,9 +19,13 @@ let watchPumpManagers: [String: (PumpManager & ExclusiveDeviceControl).Type] = [
     WatchPluginIdentifier.omnipod: OmniPumpManager.self
 ]
 
-let watchCGMManagers: [String: (CGMManager & PluginConfigurationSharing).Type] = [
-    WatchPluginIdentifier.g7: G7CGMManager.self
-]
+let watchCGMManagers: [String: (CGMManager & PluginConfigurationSharing).Type] = {
+    var managers: [String: (CGMManager & PluginConfigurationSharing).Type] = [WatchPluginIdentifier.g7: G7CGMManager.self]
+    #if POD_ONLY_TEST
+        managers[PretendCGM.managerIdentifier] = PretendCGMManager.self
+    #endif
+    return managers
+}()
 
 /// Why the sensor's newest message brought no reading the loop can use, when the sensor itself says so: the watch is
 /// in contact with it then, and "keep it near the sensor" points the wrong way (27 October, second tester: a
@@ -56,6 +60,9 @@ func watchCGMUnreliableReading(_ manager: CGMManager?) -> (date: Date, mgdl: Int
 func watchCGMRecheckAcquisition(_ manager: CGMManager?) {
     // since G7SensorKit #110 the check runs from fetchNewDataIfNeeded, as the watch's reader does it (nightscout/Trio#1833)
     (manager as? G7CGMManager)?.fetchNewDataIfNeeded { _ in }
+    #if POD_ONLY_TEST
+        (manager as? PretendCGMManager)?.fetchNewDataIfNeeded { _ in }
+    #endif
 }
 
 /// The manager has no key for its sensor yet: it needs the sensor's code, or searches for a sensor it never connected to.

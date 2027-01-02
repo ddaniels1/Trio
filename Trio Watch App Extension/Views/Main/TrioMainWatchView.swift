@@ -186,6 +186,19 @@ struct TrioMainWatchView: View {
                         showWatchModeSheet = true
                     }
 
+                    #if POD_ONLY_TEST
+                        VStack {
+                            Text(verbatim: "TEST · DO NOT WEAR POD")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(Color.red, in: Capsule())
+                            Spacer()
+                        }
+                        .allowsHitTesting(false)
+                    #endif
+
                     // a pending meal-time reminder: a small alarm clock right of the bubble; a tap shows the time left
                     // and offers to cancel it
                     if state.pendingMealReminderAt != nil {

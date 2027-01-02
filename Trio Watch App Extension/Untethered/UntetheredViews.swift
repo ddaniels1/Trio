@@ -41,6 +41,16 @@ struct UntetheredStatusView: View {
         TimelineView(.periodic(from: .now, by: phase == .preparing || phase == .starting ? 1 : 30)) { context in
             ScrollView {
                 VStack(spacing: 10) {
+                    #if POD_ONLY_TEST
+                        card(tint: .red) {
+                            Label {
+                                Text(verbatim: "TEST: made-up glucose. Nobody may wear this pod.")
+                            } icon: {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                            }
+                            .font(.footnote.bold())
+                        }
+                    #endif
                     header(now: context.date)
                     if manager.isPairingSensor {
                         card(tint: .untethered) {

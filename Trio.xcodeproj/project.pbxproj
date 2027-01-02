@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7A1E00D1C0FFEE0000000103 /* PretendGlucose.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1E00D1C0FFEE0000000100 /* PretendGlucose.swift */; };
+		7A1E00D1C0FFEE0000000104 /* PretendGlucose.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1E00D1C0FFEE0000000100 /* PretendGlucose.swift */; };
+		7A1E00D1C0FFEE0000000105 /* PretendCGMManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1E00D1C0FFEE0000000101 /* PretendCGMManager.swift */; };
+		7A1E00D1C0FFEE0000000106 /* PretendGlucoseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1E00D1C0FFEE0000000102 /* PretendGlucoseTests.swift */; };
 		705A2C8F2CCE608DF2D19D97 /* PodChangeBolus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A088DEBE226F2CA96FC4F52 /* PodChangeBolus.swift */; };
 		BC0C6D754800A02468582A81 /* HistoryRootView+PlacementLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC19555AAE96D83BAB2A6783 /* HistoryRootView+PlacementLog.swift */; };
 		4A7B9A041C2B90316CE54285 /* HistoryRootView+AddPlacementLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7EB4ADBBEA2BA8E4343B437 /* HistoryRootView+AddPlacementLog.swift */; };
@@ -1516,6 +1520,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		7A1E00D1C0FFEE0000000100 /* PretendGlucose.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PretendGlucose.swift; sourceTree = "<group>"; };
+		7A1E00D1C0FFEE0000000101 /* PretendCGMManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PretendCGMManager.swift; path = "Trio Watch App Extension/Untethered/PretendCGMManager.swift"; sourceTree = SOURCE_ROOT; };
+		7A1E00D1C0FFEE0000000102 /* PretendGlucoseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PretendGlucoseTests.swift; sourceTree = "<group>"; };
 		2A088DEBE226F2CA96FC4F52 /* PodChangeBolus.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PodChangeBolus.swift; sourceTree = "<group>"; };
 		FC19555AAE96D83BAB2A6783 /* HistoryRootView+PlacementLog.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "HistoryRootView+PlacementLog.swift"; sourceTree = "<group>"; };
 		F7EB4ADBBEA2BA8E4343B437 /* HistoryRootView+AddPlacementLog.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "HistoryRootView+AddPlacementLog.swift"; sourceTree = "<group>"; };
@@ -4285,6 +4292,7 @@
 			isa = PBXGroup;
 			children = (
 				B34245E04814390E7536BC5D /* UntetheredTests.swift */,
+				7A1E00D1C0FFEE0000000102 /* PretendGlucoseTests.swift */,
 				1C59A7740855000158B02F77 /* UntetheredProtocolTests.swift */,
 				28235655C8A6621A69BAAB68 /* UntetheredParityTests.swift */,
 				3B1C5C3C2D68E269004E9273 /* json */,
@@ -5933,6 +5941,7 @@
 				7A1E00D1C0FFEE0000000011 /* UntetheredNightscout.swift */,
 				A04DF240EB701EECCD15D61E /* WatchNightscoutCredentials.swift */,
 				61789ED90A7D300F20DD6D50 /* UntetheredSession.swift */,
+				7A1E00D1C0FFEE0000000100 /* PretendGlucose.swift */,
 				7A1E00D1C0FFEE0000000001 /* UntetheredPhoneState.swift */,
 				A815925DB49E34B07E469B9A /* UntetheredAudit.swift */,
 				7C393F93D669F4F89FA5ADCA /* UntetheredAlgorithm.swift */,
@@ -5956,6 +5965,7 @@
 				F8535A7C77C96A85512D5319 /* UntetheredWatchManager+Loop.swift */,
 				7A1E00D1C0FFEE0000000014 /* UntetheredNightscoutUploader.swift */,
 				71217E2B7E28E30291910EDF /* UntetheredDeviceManagers.swift */,
+				7A1E00D1C0FFEE0000000101 /* PretendCGMManager.swift */,
 				307F95E02AD95DB27D3A0263 /* UntetheredViews.swift */,
 			);
 			path = Untethered;
@@ -7258,6 +7268,7 @@
 				4B0108B581F216EC2F9AF807 /* UntetheredAlgorithm.swift in Sources */,
 				805AF9EBA259FA8EC3E9943B /* UntetheredPhoneManager.swift in Sources */,
 				F706371F56FB551EC8600342 /* UntetheredSession.swift in Sources */,
+				7A1E00D1C0FFEE0000000103 /* PretendGlucose.swift in Sources */,
 				7A1E00D1C0FFEE0000000002 /* UntetheredPhoneState.swift in Sources */,
 				6E9BAD0AA06FCA26FB3BE0B8 /* UntetheredRecord.swift in Sources */,
 				7A1E00D1C0FFEE0000000012 /* UntetheredNightscout.swift in Sources */,
@@ -7306,6 +7317,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C61BF93A63804BE071D04789 /* UntetheredTests.swift in Sources */,
+				7A1E00D1C0FFEE0000000106 /* PretendGlucoseTests.swift in Sources */,
 				E5A56C7259B227DECD34B898 /* UntetheredProtocolTests.swift in Sources */,
 				DD5FE13409741BDD93B7EFCC /* UntetheredParityTests.swift in Sources */,
 				0EE3091BCB5620EA4AA5A757 /* TherapyProfileRemoteValuesTests.swift in Sources */,
@@ -7517,6 +7529,7 @@
 				A0AB32D8C5DA0E7444CE7430 /* BolusCalculator.swift in Sources */,
 				0AAAC44111298494D6B6B0C2 /* UntetheredViews.swift in Sources */,
 				5239F5C9E7FE55B128E16F1B /* UntetheredDeviceManagers.swift in Sources */,
+				7A1E00D1C0FFEE0000000105 /* PretendCGMManager.swift in Sources */,
 				3F43916B772958743955D25E /* UntetheredWatchManager+Loop.swift in Sources */,
 				7A1E00D1C0FFEE0000000015 /* UntetheredNightscoutUploader.swift in Sources */,
 				EAEF5FE75E7327F3862B8696 /* UntetheredWatchManager.swift in Sources */,
@@ -7596,6 +7609,7 @@
 				1155E2C9AA6C36158C3F6425 /* BGTargets.swift in Sources */,
 				001E5DF0860840FDB193C0CC /* Autosens.swift in Sources */,
 				70F2E2A542AFDDCD2A11864B /* UntetheredSession.swift in Sources */,
+				7A1E00D1C0FFEE0000000104 /* PretendGlucose.swift in Sources */,
 				41C9F75540CA1FF3A6F9156E /* UntetheredRecord.swift in Sources */,
 				7A1E00D1C0FFEE0000000013 /* UntetheredNightscout.swift in Sources */,
 				68C04F35AC10861E220CD8EF /* WatchNightscoutCredentials.swift in Sources */,
@@ -8088,7 +8102,7 @@
 			buildSettings = {
 				APP_GROUP_ID = "$(TRIO_APP_GROUP_ID)";
 				CODE_SIGN_ENTITLEMENTS = "Trio Watch App Extension/TrioWatchApp.entitlements";
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "$(WATCH_APP_ICON:default=AppIcon)";
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -8116,7 +8130,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited) $(CUSTOM_SWIFT_FLAGS)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 4;
@@ -8129,7 +8143,7 @@
 			buildSettings = {
 				APP_GROUP_ID = "$(TRIO_APP_GROUP_ID)";
 				CODE_SIGN_ENTITLEMENTS = "Trio Watch App Extension/TrioWatchApp.entitlements";
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "$(WATCH_APP_ICON:default=AppIcon)";
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -8157,6 +8171,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) $(CUSTOM_SWIFT_FLAGS)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 4;

@@ -1,0 +1,13 @@
+// "Watch Test Trio", the pod-only test app: watch mode with a real pod and pretend glucose, no sensor.
+// NOBODY MAY WEAR THE POD: it is dosed on made-up glucose.
+//
+// To build it, put this line in ConfigOverride.xcconfig next to this file (git ignores that file):
+//   #include "PodOnlyTest.xcconfig"
+// Its own ID and app group keep it beside an installed Trio, which it can't replace or read.
+APP_DISPLAY_NAME = Watch Test Trio
+APP_ICON = watchTestTrio
+WATCH_APP_ICON = watchTestTrio
+APP_URL_SCHEME = WatchTestTrio
+BUNDLE_IDENTIFIER = org.nightscout.$(DEVELOPMENT_TEAM).watchtesttrio
+TRIO_APP_GROUP_ID = group.org.nightscout.$(DEVELOPMENT_TEAM).watchtesttrio.trio-app-group
+CUSTOM_SWIFT_FLAGS = POD_ONLY_TEST

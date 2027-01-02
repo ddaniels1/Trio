@@ -15,6 +15,16 @@ extension Main {
 
         var body: some View {
             router.view(for: .home)
+            #if POD_ONLY_TEST
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    Text(verbatim: "TEST: made-up glucose. Nobody may wear this pod.")
+                        .font(.footnote.bold())
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 4)
+                        .background(Color.red)
+                }
+            #endif
                 .sheet(item: $state.modal) { modal in
                     NavigationView { modal.view }
                         .navigationViewStyle(StackNavigationViewStyle())

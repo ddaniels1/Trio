@@ -435,7 +435,9 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             missing.append(String(localized: "the watch hasn't met this pod yet: open Trio on the watch near the pod"))
         }
         let g7 = fetchGlucoseManager.cgmManager as? G7CGMManager
-        if g7?.state.sessionMode != .direct || g7?.state.sensorID == nil {
+        if pretendCGMConfiguration != nil {
+            // the pod-only test app: the watch makes its own readings
+        } else if g7?.state.sessionMode != .direct || g7?.state.sensorID == nil {
             missing.append(String(localized: "the iPhone doesn't read a G7 directly, so the watch has no sensor to read"))
         } else if !report.readerOn {
             missing.append(String(localized: "the watch's G7 reader is off: turn it on on the sensor page of Trio on the watch"))
@@ -2200,6 +2202,13 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
     }
 
 
+    /// The Glucose Simulator as the watch's sensor, in the pod-only test app only; nil in every other build.
+    private var pretendCGMConfiguration: SharedPluginConfiguration? {
+        PretendCGM.handOverState(isSimulator: fetchGlucoseManager.cgmGlucoseSourceType == .simulator).map {
+            SharedPluginConfiguration(managerIdentifier: PretendCGM.managerIdentifier, asOf: Date(), state: $0)
+        }
+    }
+
     @MainActor private func preflight() throws {
         guard isEnabled else {
             throw UntetheredError.unavailable(String(localized: "Watch mode is off in Settings › Apple Watch."))
@@ -2218,14 +2227,16 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
                 )
             )
         }
-        guard let cgm = fetchGlucoseManager.cgmManager, cgm is PluginConfigurationSharing else {
-            throw UntetheredError.unavailable(
-                String(localized: "This CGM can't be read by the watch. Watch mode supports Dexcom G7.")
-            )
-        }
-        // the watch reads the same sensor; it links only around each reading, so its last contact proves nothing
-        guard cgm.cgmManagerStatus.hasValidSensorSession else {
-            throw UntetheredError.unavailable(String(localized: "The CGM has no active sensor."))
+        if pretendCGMConfiguration == nil {
+            guard let cgm = fetchGlucoseManager.cgmManager, cgm is PluginConfigurationSharing else {
+                throw UntetheredError.unavailable(
+                    String(localized: "This CGM can't be read by the watch. Watch mode supports Dexcom G7.")
+                )
+            }
+            // the watch reads the same sensor; it links only around each reading, so its last contact proves nothing
+            guard cgm.cgmManagerStatus.hasValidSensorSession else {
+                throw UntetheredError.unavailable(String(localized: "The CGM has no active sensor."))
+            }
         }
         let status = pump.status
         guard case .noBolus = status.bolusState else {
@@ -2273,7 +2284,8 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
             try? await Task.sleep(nanoseconds: 500_000_000)
         }
         guard let pump = apsManager.pumpManager as? ExclusiveDeviceControl,
-              let cgm = fetchGlucoseManager.cgmManager as? PluginConfigurationSharing
+              let cgmConfiguration = pretendCGMConfiguration
+              ?? (fetchGlucoseManager.cgmManager as? PluginConfigurationSharing)?.exportConfiguration()
         else { throw UntetheredError.unavailable(String(localized: "The pump or CGM can't be handed to the watch.")) }
 
         let now = Date()
@@ -2328,7 +2340,7 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
         return UntetheredGrant(
             leaseExpiresAt: now.addingTimeInterval(leaseLength),
             pumpConfiguration: try Self.plist(pump.exportConfiguration()),
-            cgmConfiguration: try Self.plist(cgm.exportConfiguration()),
+            cgmConfiguration: try Self.plist(cgmConfiguration),
             pumpSettings: settingsManager.pumpSettings,
             bgTargets: storage.retrieve(OpenAPS.Settings.bgTargets, as: BGTargets.self)
                 ?? BGTargets(units: .mgdL, userPreferredUnits: .mgdL, targets: []),
