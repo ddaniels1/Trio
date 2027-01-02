@@ -680,7 +680,7 @@ import WatchKit
     /// The phone's history and settings become the watch's starting point.
     private static func seed(_ data: inout UntetheredWatchData, with grant: UntetheredGrant) {
         data.grant = grant
-        data.pumpHistory = grant.pumpHistory
+        data.startPumpHistory(grant.pumpHistory, tdd: grant.tddPumpHistory)
         data.glucose = grant.glucose
         data.smoothedGlucose = grant.smoothedGlucose
         data.ukfState = grant.ukfState
@@ -697,7 +697,6 @@ import WatchKit
                     .addingTimeInterval(Double(truncating: $0.duration as NSNumber) * 60) > Date() ? $0 : nil }
             .map { UntetheredRecord.tempTargetKey($0.createdAt) }
         data.autosens = grant.autosens
-        data.tddPumpHistory = grant.tddPumpHistory
         data.tddRows = grant.tddRecentRows
         data.tddHours = grant.tddHours ?? []
         // the phone's "50+ U" marker is no amount: above 50 U the pod doesn't measure
