@@ -1319,6 +1319,44 @@ import Testing
         )
     }
 
+    @Test("Watch mode: the temp basal the phone cancels at the hand-back ends there in the history") func handbackHighTempEnds() async throws {
+        // 1 January 2027, 17:46: the watch's 0.3 U/h stayed at 30 min, cancelled after 12; the pod named it by dose only
+        let start = Date().addingTimeInterval(-730), doseId = UUID()
+        try await storage.storePumpEvents([
+            tempBasalEvent(
+                start: start.addingTimeInterval(-400), end: start, rate: 0.3, syncIdentifier: "earlier", isMutable: false,
+                doseId: UUID()
+            ),
+            tempBasalEvent(
+                start: start, end: start.addingTimeInterval(1800), rate: 0.3, syncIdentifier: "watch", isMutable: false,
+                doseId: doseId
+            )
+        ], replacePendingEvents: false)
+        let end = start.addingTimeInterval(730)
+        func endRecord(of temp: UntetheredTempBasal) async -> Int? {
+            await testContext.perform { UntetheredPhoneManager.endRecord(of: temp, at: end, in: testContext)?.minutes }
+        }
+        func minutes() async throws -> [String: Int] {
+            let events = try await fetchAllEvents()
+            return await testContext.perform {
+                Dictionary(uniqueKeysWithValues: events.map { ($0.syncIdentifier ?? "", Int($0.tempBasal?.duration ?? -1)) })
+            }
+        }
+        let earlier = storedIdentifier("earlier"), watch = storedIdentifier("watch")
+        let before = try await minutes()
+        #expect(before[watch] == 30)
+
+        // named by nothing, or by a dose the history doesn't have: nothing changes
+        #expect(await endRecord(of: UntetheredTempBasal(unitsPerHour: 0.3, endsAt: start + 1800)) == nil)
+        #expect(await endRecord(of: UntetheredTempBasal(unitsPerHour: 0.3, endsAt: start + 1800, doseId: UUID())) == nil)
+        #expect(try await minutes() == before)
+
+        #expect(await endRecord(of: UntetheredTempBasal(unitsPerHour: 0.3, endsAt: start + 1800, doseId: doseId)) == 12)
+        #expect(try await minutes() == [earlier: before[earlier] ?? -1, watch: 12])
+        // a pump whose running dose has its sync identifier
+        #expect(await endRecord(of: UntetheredTempBasal(unitsPerHour: 0.3, endsAt: start + 1800, syncIdentifier: watch)) == 12)
+    }
+
     @Test("Upload completion only stamps rows that still match what was sent") func testUploadStampVerifiesValues() async throws {
         try await testContext.perform {
             let event = PumpEventStored(context: testContext)
