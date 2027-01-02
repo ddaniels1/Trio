@@ -904,7 +904,10 @@ private struct PillFlow: Layout {
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
         let rows = rows(width: proposal.width ?? .infinity, subviews: subviews)
-        let height = rows.map { $0.map(\.height).max() ?? 0 }.reduce(0) { $0 + $1 } + spacing * CGFloat(max(rows.count - 1, 0))
+        // Kept as separate typed steps: as one expression, Xcode 26.2 gives up type-checking it.
+        let rowHeights: [CGFloat] = rows.map { $0.map(\.height).max() ?? 0 }
+        let gaps: CGFloat = spacing * CGFloat(max(rows.count - 1, 0))
+        let height: CGFloat = rowHeights.reduce(0, +) + gaps
         return CGSize(width: proposal.width ?? rows.map { $0.reduce(0) { $0 + $1.width } }.max() ?? 0, height: height)
     }
 

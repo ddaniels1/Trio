@@ -11,7 +11,7 @@ import Testing
         #expect(AlgorithmState.known(.temporarySensorIssue).observation == .unreliable(state: "temporarySensorIssue"))
         #expect(AlgorithmState(rawValue: 99).observation == .unreliable(state: ".unknown(99)"))
         #expect(CalibrationState.known(.needCalibration7).observation == .reliable)
-        #expect(CalibrationState.known(.questionMarks).observation == .unreliable(state: "questionMarks"))
+        #expect(CalibrationState.known(.temporarySensorIssue).observation == .unreliable(state: "temporarySensorIssue"))
     }
 }
 

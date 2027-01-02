@@ -161,7 +161,9 @@ import Testing
             key: "timestamp",
             ascending: false
         ) as? [PumpEventStored] ?? []
-        let ownID = await testContext.perform { own.first { $0.syncIdentifier == "phone-own" }?.id }
+        // NewPumpEvent takes the dose's identifier from its raw data, so look it up as stored
+        let ownSync = try #require(ownBolus.dose?.syncIdentifier)
+        let ownID = await testContext.perform { own.first { $0.syncIdentifier == ownSync }?.id }
         #expect(ownID.flatMap(UUID.init(uuidString:)) != nil)
     }
 
