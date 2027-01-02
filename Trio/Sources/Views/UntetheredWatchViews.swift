@@ -69,7 +69,7 @@ extension UntetheredPhoneManager {
     }
 }
 
-/// The toggle in Settings › Apple Watch. It only stays on once the watch has taken the pump.
+/// Starts or ends watch mode from Settings › Apple Watch.
 struct UntetheredSettingsSection: View {
     @ObservedObject var manager: UntetheredPhoneManager
     @State private var showWatchModeSheet = false
@@ -77,31 +77,24 @@ struct UntetheredSettingsSection: View {
     @State private var confirmForce = false
 
     var body: some View {
-        // under the Untethered Mode switch in Settings › Apple Watch: this one starts and ends a session
+        // under the Allow Watch Mode switch in Settings › Apple Watch: this one starts and ends a session
         Section(
             footer: Text(
                 "The watch runs the loop with its own connection to the pump and the CGM while the phone is away. While it does, the phone shows glucose but doesn't dose."
             )
         ) {
             HStack {
-                Text("Watch Runs the Loop")
-                Spacer()
-                if manager.isBusy {
-                    ProgressView()
-                } else {
-                    Toggle("", isOn: Binding(
-                        get: { manager.isWatchShownInCharge },
-                        set: { on in
-                            // one way to start, with its checklist: the Watch Mode sheet (Ponytail review)
-                            if on {
-                                showWatchModeSheet = true
-                            } else {
-                                confirmEnd = true
-                            }
-                        }
-                    ))
-                        .labelsHidden()
+                Button(manager.isWatchShownInCharge ? "End Watch Mode" : "Start Watch Mode Now") {
+                    // one way to start, with its checklist: the Watch Mode sheet (Ponytail review)
+                    if manager.isWatchShownInCharge {
+                        confirmEnd = true
+                    } else {
+                        showWatchModeSheet = true
+                    }
                 }
+                .disabled(manager.isBusy)
+                Spacer()
+                if manager.isBusy { ProgressView() }
             }
 
             if manager.isReachingWatch {

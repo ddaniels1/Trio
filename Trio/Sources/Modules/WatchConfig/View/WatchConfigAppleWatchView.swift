@@ -190,12 +190,12 @@ struct WatchConfigAppleWatchView: BaseView {
                     get: { selectedVerboseHint },
                     set: {
                         selectedVerboseHint = $0.map { AnyView($0) }
-                        hintLabel = String(localized: "Watch Mode")
+                        hintLabel = String(localized: "Allow Watch Mode")
                     }
                 ),
                 units: state.units,
                 type: .boolean,
-                label: String(localized: "Watch Mode"),
+                label: String(localized: "Allow Watch Mode"),
                 miniHint: String(localized: "Let the watch run the loop with its own pump and CGM connection"),
                 verboseHint: Text(
                     "When this is off, neither the iPhone nor the watch starts watch mode, the watch hides its status page and the iPhone sends it no copy to start without it. A session still running hands back."

@@ -10,11 +10,11 @@ Supported devices: Omnipod DASH and Dexcom G7. Other pumps and CGMs are refused 
 
 ### Starting
 
-**Settings › Apple Watch › Watch Mode** turns the whole feature on or off (on by default). When it is off, neither the phone nor the watch starts a session, the watch hides its watch mode page and the phone sends no copy for starting without it. A session that is still running when you turn it off hands back.
+**Settings › Apple Watch › Allow Watch Mode** turns the whole feature on or off (on by default). When it is off, neither the phone nor the watch starts a session, the watch hides its watch mode page and the phone sends no copy for starting without it. A session that is still running when you turn it off hands back.
 
 With the mode on, any of these starts a session. All of them need the watch app to be reachable and the phone close to the pod.
 
-- **Settings › Apple Watch › Watch Runs the Loop** (the switch below Watch Mode).
+- **Settings › Apple Watch › Start Watch Mode Now** (the button below Allow Watch Mode).
 - **Start Watch Mode** on the watch's watch mode page.
 - **An override** that has *Show Watch Mode Button* turned on. Starting the override shows a watch button next to it; watch mode started that way ends when the override ends.
 - **The Shortcuts action** *Start Watch Mode*.
@@ -31,7 +31,7 @@ Before handing over, the phone checks that the pod answers, that there is a rece
 ### Ending
 
 - **On the watch:** *Hand Back*. The watch finishes sending its history, reads the pod one last time and gives it back.
-- **On the phone:** turn *Watch Runs the Loop* off. The watch hands back as soon as it can be reached.
+- **On the phone:** tap *End Watch Mode* in Settings › Apple Watch. The watch hands back as soon as it can be reached.
 - **Take Back the Pump Now** (phone) is the emergency path: the phone takes the pod immediately, if it can reach it, and the watch stops.
 - **Emergency Stop** (watch) lets go of the pod at once.
 
