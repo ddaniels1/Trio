@@ -1218,6 +1218,19 @@ import Testing
         // a low one goes on with the watch, a high one doesn't
         #expect((taken.resume != nil) == (rate <= 0.1))
     }
+
+    @Test("end: a high temp left running names its dose, also over the wire") func highTempNamesItsDose() async throws {
+        let pump = MockPumpManager(), doseId = UUID()
+        #expect(await withCheckedContinuation { continuation in
+            pump.enactTempBasal(doseId: doseId, unitsPerHour: 0.3, for: 30 * 60) { continuation.resume(returning: $0 == nil) }
+        })
+        let left = try #require(await pump.handOverTempBasal(scheduledRate: 0.1, cancellingHigh: false).leftRunning)
+        #expect(left.doseId == doseId)
+        #expect(try JSONDecoder().decode(UntetheredTempBasal.self, from: JSONEncoder().encode(left)) == left)
+        // from a build before this field
+        let older = try JSONDecoder().decode(UntetheredTempBasal.self, from: Data(#"{"unitsPerHour":0.3,"endsAt":0}"#.utf8))
+        #expect(older.doseId == nil)
+    }
     #endif
 
     #if canImport(LoopKit)

@@ -2600,22 +2600,38 @@ final class UntetheredPhoneManager: ObservableObject, Injectable {
     /// The watch reported a temp it left running as running to its planned end; the phone cancelled it. Its record
     /// ends where the phone stopped it, final, so IOB and the audit don't count the rest.
     @MainActor private func endWatchTemp(_ temp: UntetheredTempBasal, at end: Date) async {
-        guard let identifier = temp.syncIdentifier else { return }
         let context = CoreDataStack.shared.newTaskContext()
-        let ended: Bool = await context.perform {
-            let request = PumpEventStored.fetchRequest() as NSFetchRequest<PumpEventStored>
-            request.predicate = NSPredicate(format: "syncIdentifier == %@", identifier)
-            guard let row = (try? context.fetch(request))?.first, let start = row.timestamp, let tempBasal = row.tempBasal
-            else { return false }
-            tempBasal.duration = Int16(max(0, (end.timeIntervalSince(start) / 60).rounded()))
-            tempBasal.endDate = end
-            row.isMutable = false
-            row.isUploadedToNS = false
-            try? context.save()
-            return true
+        let row = await context.perform { Self.endRecord(of: temp, at: end, in: context) }
+        guard let row else {
+            warning(.watch, "Untethered: no record of the watch's cancelled high temp to end")
+            return
         }
-        UntetheredGate.update { state in state.watchPendingDoses[state.session.epoch]?.remove(identifier) }
-        if !ended { warning(.watch, "Untethered: no record of the watch's cancelled high temp to end") }
+        if let identifier = row.syncIdentifier {
+            UntetheredGate.update { state in state.watchPendingDoses[state.session.epoch]?.remove(identifier) }
+        }
+        debug(.watch, "Untethered: the watch's high temp ends in the history after \(row.minutes) min")
+    }
+
+    /// Call on the context's queue. Nil when no record is the temp's.
+    static func endRecord(
+        of temp: UntetheredTempBasal, at end: Date, in context: NSManagedObjectContext
+    ) -> (syncIdentifier: String?, minutes: Int)? {
+        var matches: [NSPredicate] = []
+        if let identifier = temp.syncIdentifier { matches.append(NSPredicate(format: "syncIdentifier == %@", identifier)) }
+        if let doseId = temp.doseId { matches.append(NSPredicate(format: "doseId == %@", doseId as NSUUID)) }
+        guard !matches.isEmpty else { return nil }
+        let request = PumpEventStored.fetchRequest() as NSFetchRequest<PumpEventStored>
+        request.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            NSPredicate(format: "tempBasal != nil"), NSCompoundPredicate(orPredicateWithSubpredicates: matches)
+        ])
+        guard let row = (try? context.fetch(request))?.first, let start = row.timestamp, let tempBasal = row.tempBasal
+        else { return nil }
+        tempBasal.duration = Int16(max(0, (end.timeIntervalSince(start) / 60).rounded()))
+        tempBasal.endDate = end
+        row.isMutable = false
+        row.isUploadedToNS = false
+        guard (try? context.save()) != nil else { return nil }
+        return (row.syncIdentifier, Int(tempBasal.duration))
     }
 
     /// Insulin the pump delivered that no record explains is booked now, as a bolus. Records claiming more than the

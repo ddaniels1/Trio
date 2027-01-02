@@ -242,6 +242,8 @@ struct UntetheredTempBasal: Codable, Equatable {
     let endsAt: Date
     /// Of the dose as recorded, so the phone can end the watch's record of a temp it cancelled.
     var syncIdentifier: String? = nil
+    /// The same, by the command that set it: OmnipodKit's running dose has no sync identifier, only its events do.
+    var doseId: UUID? = nil
 
     /// Above the scheduled rate. Set again on the other side it would run at least the pump's shortest temp, longer than
     /// it had left, should that side not loop.
@@ -269,7 +271,9 @@ extension PumpManager {
         cancellingHigh: Bool
     ) async -> (resume: UntetheredTempBasal?, leftRunning: UntetheredTempBasal?, cancelledAt: Date?) {
         guard case let .tempBasal(dose) = status.basalDeliveryState, dose.endDate > Date() else { return (nil, nil, nil) }
-        let temp = UntetheredTempBasal(unitsPerHour: dose.unitsPerHour, endsAt: dose.endDate, syncIdentifier: dose.syncIdentifier)
+        let temp = UntetheredTempBasal(
+            unitsPerHour: dose.unitsPerHour, endsAt: dose.endDate, syncIdentifier: dose.syncIdentifier, doseId: dose.doseId
+        )
         let isHigh = temp.isHigh(scheduledRate: scheduledRate)
         if isHigh, !cancellingHigh { return (nil, temp, nil) }
         guard await cancelTempBasal() == nil else { return (nil, nil, nil) }
